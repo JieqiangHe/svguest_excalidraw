@@ -61,6 +61,9 @@ for (const [mode, base] of [['web', subpath], ['standalone', standalone]]) {
   test(mode + ' draws, changes language and theme, saves and restores a draft', async ({ page }) => {
     const errors = await intercept(page, base);
     await page.goto(base);
+    await expect(page).toHaveTitle('Excalidraw');
+    await expect(page.locator('.bar > :first-child')).toHaveText('Excalidraw');
+    await expect(page.locator('.bar > a')).toHaveCount(0);
     await draw(page);
     await expect(page.locator('.bar .status')).toHaveText('Saved locally');
     await page.getByRole('button', { name: '中文' }).click();
@@ -94,6 +97,7 @@ test('root, small viewport, empty whiteboard, About and local notices', async ({
   await page.setViewportSize({ width: 360, height: 720 });
   await page.goto(root + '?theme=dark&lang=zh');
   await page.locator('canvas.interactive').waitFor();
+  await expect(page.locator('.bar .product')).toBeVisible();
   await expect(page.locator('.bar .file')).toBeVisible();
   expect(await page.locator('.bar').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
   await page.locator('.bar > .primary').click();

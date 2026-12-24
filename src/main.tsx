@@ -95,11 +95,6 @@ function App({ draft }: { draft: Draft }) {
 
   return <>
     {!embedded && <header className="bar">
-      <a className="brand" href="https://www.svguest.online" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M2 9 10 3l8 6M5 10v6h10v-6M8 10V8.5h4V10M5 12h10M10 12v1.5"/>
-        </svg>svguest
-      </a>
       <span className="product">Excalidraw</span>
       <span className="status" role="status">{t[status]}</span>
       <div className="space" />

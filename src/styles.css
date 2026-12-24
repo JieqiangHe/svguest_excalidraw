@@ -32,20 +32,15 @@ html, body, #root { height: 100%; width: 100%; overflow: hidden; }
   --accent: #aaa6ff;
 }
 .bar .space { flex: 1; }
-.bar .brand, .bar button {
+.bar .product { font-size: 13px; font-weight: 600; letter-spacing: -.15px; }
+.bar .status { font-size: 11px; color: var(--muted); margin-left: 6px; }
+.bar .divider { width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
+.bar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.bar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-weight: 500;
-}
-.bar .brand { font-size: 13px; font-weight: 650; letter-spacing: -.25px; color: inherit; text-decoration: none; }
-.bar .product { font-weight: 550; border-left: 1px solid var(--line); margin-left: 5px; padding-left: 10px; }
-.bar .status { font-size: 11px; color: var(--muted); margin-left: 6px; }
-.bar .divider { width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
-.bar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
-.bar .brand svg { width: 19px; height: 19px; color: var(--accent); stroke-width: 1.7; }
-.bar button {
   height: 24px;
   border-radius: 5px;
   border: 1px solid var(--line);
@@ -84,10 +79,6 @@ html, body, #root { height: 100%; width: 100%; overflow: hidden; }
   .bar .status, .bar .divider, .bar .file span, .bar .primary span { display: none; }
   .bar b { display: inline; }
   .bar .file { padding: 0 5px; }
-}
-@media (max-width: 410px) {
-  .bar .brand { font-size: 0; gap: 0; }
-  .bar .product { border: none; padding: 0; margin-left: 0; }
 }
 @media (max-width: 300px) {
   .bar .product { display: none; }
