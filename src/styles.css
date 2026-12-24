@@ -1,0 +1,94 @@
+html, body, #root { height: 100%; width: 100%; overflow: hidden; }
+#root { display: flex; flex-direction: column; }
+.board { flex: 1; min-height: 0; }
+.bar {
+  --surface: #f8f9fb;
+  --control: #fff;
+  --hover: #e9ebf0;
+  --line: #d9dce4;
+  --ink: #232831;
+  --muted: #626a79;
+  --accent: #5551ba;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px;
+  box-sizing: border-box;
+  font: 12px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+[data-theme="dark"] .bar {
+  --surface: #1f1f23;
+  --control: #2b2b31;
+  --hover: #383840;
+  --line: #404047;
+  --ink: #f0f0f5;
+  --muted: #b3b3c1;
+  --accent: #aaa6ff;
+}
+.bar .space { flex: 1; }
+.bar .brand, .bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 500;
+}
+.bar .brand { font-size: 13px; font-weight: 650; letter-spacing: -.25px; color: inherit; text-decoration: none; }
+.bar .product { font-weight: 550; border-left: 1px solid var(--line); margin-left: 5px; padding-left: 10px; }
+.bar .status { font-size: 11px; color: var(--muted); margin-left: 6px; }
+.bar .divider { width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
+.bar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.bar .brand svg { width: 19px; height: 19px; color: var(--accent); stroke-width: 1.7; }
+.bar button {
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  padding: 0 8px;
+  background: var(--control);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bar button.icon, .bar button.text { background: transparent; border-color: transparent; padding: 0 4px; }
+.bar button.icon { width: 24px; }
+.bar button:hover { background: var(--hover); }
+.bar button:focus-visible, .bar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bar button.primary { background: #5651bb; border-color: #5651bb; color: white; font-weight: 550; }
+.bar button.primary:hover { background: #4742aa; }
+.bar button:disabled { opacity: .55; cursor: default; }
+.bar b { display: none; font-weight: inherit; }
+.bar dialog {
+  width: min(362px, 85vw);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 12px 60px #0003;
+  white-space: normal;
+  line-height: 1.5;
+}
+.bar dialog::backdrop { background: #10132160; }
+.bar h2 { font-size: 15px; margin: 0 0 2px; }
+.bar small, .bar .credits { font-weight: 400; color: var(--muted); }
+.bar footer { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.bar footer a, .bar footer .text { color: var(--accent); }
+@media (max-width: 640px) {
+  .bar { padding: 0 6px; gap: 3px; }
+  .bar .status, .bar .divider, .bar .file span, .bar .primary span { display: none; }
+  .bar b { display: inline; }
+  .bar .file { padding: 0 5px; }
+}
+@media (max-width: 410px) {
+  .bar .brand { font-size: 0; gap: 0; }
+  .bar .product { border: none; padding: 0; margin-left: 0; }
+}
+@media (max-width: 300px) {
+  .bar .product { display: none; }
+}
