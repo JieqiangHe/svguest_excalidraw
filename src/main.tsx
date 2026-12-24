@@ -175,19 +175,6 @@ function App({ draft }: { draft: Draft }) {
         {status === 'session' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 15 14H1ZM8 6v3.5m0 2v.1"/></svg>}
         <span>{t[status]}</span>
       </span>
-      <button className="file" aria-label={t.save} title={t.saveTip} disabled={!editor || busy} onClick={() => save(false)}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 1.75h7.75l3.5 3.5V13A1.25 1.25 0 0 1 13 14.25H3A1.25 1.25 0 0 1 1.75 13V3A1.25 1.25 0 0 1 3 1.75Z"/>
-          <path d="M5 2v3.5h5V2M5 14V9h6v5"/>
-        </svg>
-        <span>{t.save}</span>
-      </button>
-      <button className="primary" aria-label={t.export} title={t.exportTip} disabled={!editor || busy} onClick={() => save(true)}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 10V1.75m-3.25 3.2L8 1.7l3.25 3.25M2 8.5v4.25A1.25 1.25 0 0 0 3.25 14h9.5A1.25 1.25 0 0 0 14 12.75V8.5"/>
-        </svg>
-        <span>{t.export}</span><b>SVG</b>
-      </button>
       <div className="language" role="group" aria-label={t.language}>
         <button lang="en" title="English" aria-label="English" aria-pressed={!chinese} onClick={() => setLanguage('en')}>EN</button>
         <button lang="zh-CN" title="简体中文" aria-label="简体中文" aria-pressed={chinese} onClick={() => setLanguage('zh-CN')}>中文</button>
@@ -201,6 +188,19 @@ function App({ draft }: { draft: Draft }) {
           : <path d="M14.25 9.25A6.35 6.35 0 0 1 6.75 1.75a6.32 6.32 0 1 0 7.5 7.5Z"/>}</svg>
       </button>
       <About t={t} />
+      <button className="file" aria-label={t.save} title={t.saveTip} disabled={!editor || busy} onClick={() => save(false)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 1.75h7.75l3.5 3.5V13A1.25 1.25 0 0 1 13 14.25H3A1.25 1.25 0 0 1 1.75 13V3A1.25 1.25 0 0 1 3 1.75Z"/>
+          <path d="M5 2v3.5h5V2M5 14V9h6v5"/>
+        </svg>
+        <span>{t.save}</span>
+      </button>
+      <button className="primary" aria-label={t.export} title={t.exportTip} disabled={!editor || busy} onClick={() => save(true)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 10V1.75m-3.25 3.2L8 1.7l3.25 3.25M2 8.5v4.25A1.25 1.25 0 0 0 3.25 14h9.5A1.25 1.25 0 0 0 14 12.75V8.5"/>
+        </svg>
+        <span>{t.export}</span><b>SVG</b>
+      </button>
     </header>}
     <main className="board">
       <Excalidraw excalidrawAPI={setEditor} langCode={lang} theme={theme}

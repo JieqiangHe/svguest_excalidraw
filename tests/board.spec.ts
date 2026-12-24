@@ -66,6 +66,8 @@ for (const [mode, base] of [['web', subpath], ['standalone', standalone]]) {
     await expect(page.locator('.bar > :first-child')).toHaveText('Excalidraw');
     await expect(page.locator('.bar > a, .bar .divider')).toHaveCount(0);
     const actions = page.locator('.bar button:visible');
+    await expect(actions.nth(-2)).toHaveAccessibleName('Save');
+    await expect(actions.last()).toHaveAccessibleName('Export SVG');
     expect(await actions.evaluateAll(buttons => buttons.every(b => b.getBoundingClientRect().left > innerWidth / 2))).toBe(true);
     await draw(page);
     await expect(page.locator('.bar .status')).toHaveText('Draft saved');
