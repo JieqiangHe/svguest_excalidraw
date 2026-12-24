@@ -48,3 +48,28 @@ jobs:
           if [ "$count" = 0 ]; then
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" dist-offline/*
           fi
+      - name: Use the website ZIP from this release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern svguest_excalidraw-web.zip --dir published
+          unzip -q published/svguest_excalidraw-web.zip -d site
+          test -s site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

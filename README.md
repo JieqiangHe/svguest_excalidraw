@@ -1,15 +1,13 @@
 # svguest_excalidraw
 
-A standalone [Excalidraw](https://github.com/excalidraw/excalidraw) whiteboard for [svguest](https://www.svguest.online). Draw diagrams offline in English or Chinese.
+A standalone [Excalidraw](https://github.com/excalidraw/excalidraw) whiteboard for [svguest](https://www.svguest.online). Draw diagrams in English or Chinese.
 
 ## Usage
 
-Download [`svguest_excalidraw.html`](https://github.com/JieqiangHe/svguest_excalidraw/releases/latest/download/svguest_excalidraw.html) from [Releases](../../releases/latest) and open it in your browser.
+- **Online** — [Open the whiteboard](https://jieqianghe.github.io/svguest_excalidraw/).
+- **Offline** — Download [`svguest_excalidraw.html`](https://github.com/JieqiangHe/svguest_excalidraw/releases/latest/download/svguest_excalidraw.html) from [Releases](../../releases/latest) and open it in your browser.
 
-- Choose **Export SVG** to create a transparent SVG for svguest.
-- Choose **Save** to download an editable `.excalidraw` file.
-
-Drag either file back onto the whiteboard to keep editing.
+Use **Export SVG** for svguest or **Save** for an editable `.excalidraw` file. Drag either file back onto the whiteboard to keep editing.
 
 ## License & Credits
 
