@@ -170,7 +170,11 @@ function App({ draft }: { draft: Draft }) {
   return <>
     {!embedded && <header className="bar">
       <span className="product">Excalidraw</span>
-      <span className="divider" />
+      <span className={'status ' + status} role="status" title={status === 'session' ? t.sessionTip : t.draftTip}>
+        {status === 'saved' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.75 8.25 3.5 3.5 7-7.5"/></svg>}
+        {status === 'session' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 15 14H1ZM8 6v3.5m0 2v.1"/></svg>}
+        <span>{t[status]}</span>
+      </span>
       <button className="file" aria-label={t.save} title={t.saveTip} disabled={!editor || busy} onClick={() => save(false)}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3 1.75h7.75l3.5 3.5V13A1.25 1.25 0 0 1 13 14.25H3A1.25 1.25 0 0 1 1.75 13V3A1.25 1.25 0 0 1 3 1.75Z"/>
@@ -184,11 +188,6 @@ function App({ draft }: { draft: Draft }) {
         </svg>
         <span>{t.export}</span><b>SVG</b>
       </button>
-      <span className={'status ' + status} role="status" title={status === 'session' ? t.sessionTip : t.draftTip}>
-        {status === 'saved' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.75 8.25 3.5 3.5 7-7.5"/></svg>}
-        {status === 'session' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 15 14H1ZM8 6v3.5m0 2v.1"/></svg>}
-        <span>{t[status]}</span>
-      </span>
       <div className="language" role="group" aria-label={t.language}>
         <button lang="en" title="English" aria-label="English" aria-pressed={!chinese} onClick={() => setLanguage('en')}>EN</button>
         <button lang="zh-CN" title="简体中文" aria-label="简体中文" aria-pressed={chinese} onClick={() => setLanguage('zh-CN')}>中文</button>
