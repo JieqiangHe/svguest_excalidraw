@@ -17,6 +17,9 @@ export function notices() {
   for (const [path, entry] of Object.entries(packages)) {
     if (!path || entry.dev) continue;
     const name = path.split('node_modules/').pop();
+    // Sass lists this macOS file watcher in the lockfile on every platform.
+    // It is a Node-only tool and never enters either browser build.
+    if (name === 'fsevents' && entry.optional) continue;
     const license = entry.license || ({ fuzzy: 'MIT', khroma: 'MIT' })[name];
     if (!accepted.has(license)) throw Error('Review license for ' + name);
     const key = name + '@' + entry.version + ' (' + license + ')';
