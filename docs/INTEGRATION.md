@@ -1,6 +1,6 @@
 # Embedding the whiteboard
 
-The editor runs in an iframe. Only the companion side is implemented here. The standalone page keeps a local draft. An iframe starts empty, omits the extra toolbar and never opens that draft.
+The editor runs in an iframe. The svguest host loads it on demand. The standalone page keeps a local draft. An iframe starts empty, omits the extra toolbar and never opens that draft.
 
 ## Web
 
@@ -52,3 +52,19 @@ Every message carries `{ type, nonce }`. Prefix each type below with `svguest:ex
 Keep the scene alongside the SVG for re-editing. Sanitize SVG as untrusted input before insertion. A native edit to the SVG does not update the scene. The host should keep these operations distinct.
 
 The standalone SVG download embeds its scene for file interchange. The bridge returns separate fields to avoid duplicating embedded images and metadata.
+
+## Distribution
+
+- The primary site is configured for `https://excalidraw.svguest.online/` on EdgeOne.
+  [GitHub Pages](https://jieqianghe.github.io/svguest_excalidraw/) remains a separate fallback.
+  Attach the domain in EdgeOne. Leave the GitHub Pages custom domain empty.
+- Connect EdgeOne to the `release` branch and serve its root directly, without a build.
+  Enable production deployments on that branch. No EdgeOne or DNS credentials are needed in GitHub.
+- Publishing a stable GitHub Release tests the build, attaches files to an empty release,
+  and checks the website ZIP against the published manifest and plugin. The workflow sends
+  those static files to the independent `release` branch and GitHub Pages.
+  Ordinary pushes and prereleases leave both sites unchanged.
+- To restore only the static branch, run **Build whiteboard** from **main** with **Sync the static release branch**
+  checked. This reads the latest stable release and never replaces release assets.
+- When publishing a different plugin, update the trusted version and hashes in the svguest host
+  as part of the corresponding host update. Keep the previous release files available.

@@ -1,6 +1,11 @@
 name: Build whiteboard
 on:
   workflow_dispatch:
+    inputs:
+      sync_release:
+        description: Sync the static release branch from the latest stable GitHub Release
+        type: boolean
+        default: false
   release:
     types: [published]
 
@@ -30,16 +35,22 @@ jobs:
 
   release:
     needs: package
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: >-
+      (github.event_name == 'release' && !github.event.release.prerelease) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sync_release)
     runs-on: ubuntu-latest
+    concurrency: whiteboard-static-release
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
+        if: github.event_name == 'release'
         with:
           name: svguest_excalidraw
           path: dist-offline
       - name: Attach the tested files to an empty release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
@@ -48,20 +59,23 @@ jobs:
           if [ "$count" = 0 ]; then
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" dist-offline/*
           fi
-      - name: Use the website ZIP from this release
+      - name: Publish the released website to the EdgeOne branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern svguest_excalidraw-web.zip --dir published
-          unzip -q published/svguest_excalidraw-web.zip -d site
-          test -s site/index.html
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          fi
+          bash scripts/publish-site.sh "$TAG"
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'release'
         with:
           path: site
 
   deploy:
     needs: release
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
       pages: write

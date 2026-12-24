@@ -20,6 +20,7 @@ cpSync(sdk + 'fonts', web + 'fonts', {
   filter: path => !path.endsWith('/Liberation'),
 });
 writeFileSync(web + '.nojekyll', '');
+cpSync('edgeone.json', web + 'edgeone.json');
 writeFileSync(web + '_headers', '/manifest.json\n  Access-Control-Allow-Origin: *\n/' + file + '\n  Access-Control-Allow-Origin: *\n');
 
 // Inline after minification so the bundler never parses the large CJK font data.
