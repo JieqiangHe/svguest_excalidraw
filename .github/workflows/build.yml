@@ -20,10 +20,31 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --only-shell chromium
       - run: npm test
       - uses: actions/upload-artifact@v6
         with:
           name: svguest_excalidraw
           path: dist-offline/
           if-no-files-found: error
+
+  release:
+    needs: package
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: svguest_excalidraw
+          path: dist-offline
+      - name: Attach the tested files to an empty release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          count=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+          if [ "$count" = 0 ]; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" dist-offline/*
+          fi
