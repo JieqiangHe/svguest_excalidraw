@@ -9,25 +9,99 @@ import { openDraft, watchDraft, type Draft, type Status } from './draft';
 import { download, render, snapshot } from './scene';
 
 const en = {
-  save: 'Save file', saveTip: 'Download the editable .excalidraw file',
-  export: 'Download SVG', exportTip: 'Transparent SVG with the editable drawing inside',
-  theme: 'Toggle light and dark mode', language: 'Switch to Chinese', about: 'About', close: 'Close',
-  saving: 'Saving locally', saved: 'Saved locally', session: 'Session only', empty: '',
-  blank: 'Draw something before exporting.', error: 'Could not export the drawing.',
-  note: 'This browser keeps one local draft for this page when storage is available. Save a file to keep a separate copy.',
-  open: 'Drag an .excalidraw file or an SVG with an embedded scene onto the canvas to edit it.',
-  notices: 'Licenses and credits', source: 'Source code',
+  save: 'Save', saveTip: 'Save an editable .excalidraw file',
+  export: 'Export SVG', exportTip: 'Export a transparent SVG. Drag it back onto the canvas to edit it.',
+  language: 'Language', light: 'Switch to light mode', dark: 'Switch to dark mode',
+  saving: 'Saving draft', saved: 'Draft saved', session: 'Save manually', empty: '',
+  draftTip: 'This draft is stored in this browser. Save a file to keep a separate copy.',
+  sessionTip: 'Autosave is unavailable. Save a file before closing this page.',
+  blank: 'The canvas is empty. Add a shape or text to export an SVG.',
+  error: 'Could not save the file. Please try again.',
+  about: 'About', close: 'Close', website: 'Website', feedback: 'Feedback', notices: 'Licenses',
+  copy: 'Copy version number', copied: 'Copied', integration: 'integration',
+  thanks: 'Thanks to the ', team: 'Excalidraw team',
 };
 const zh: typeof en = {
-  save: '保存文件', saveTip: '下载可继续编辑的 .excalidraw 文件',
-  export: '下载 SVG', exportTip: '下载透明背景的 SVG，内含可继续编辑的白板数据',
-  theme: '切换浅色与深色模式', language: '切换到英文', about: '关于', close: '关闭',
-  saving: '正在保存到本地', saved: '已保存在本地', session: '仅本次会话', empty: '',
-  blank: '请先在白板上绘图。', error: '无法导出图形。',
-  note: '浏览器存储可用时，本页会在本地保留一份草稿。如需单独留档，请保存文件。',
-  open: '将 .excalidraw 文件或内含白板数据的 SVG 拖到画布上即可继续编辑。',
-  notices: '开源许可与致谢', source: '源代码',
+  save: '保存', saveTip: '保存为可编辑的 .excalidraw 文件',
+  export: '导出 SVG', exportTip: '导出的 SVG 背景透明，拖回画布即可继续编辑。',
+  language: '界面语言', light: '切换到浅色模式', dark: '切换到深色模式',
+  saving: '正在保存草稿', saved: '草稿已保存', session: '请手动保存', empty: '',
+  draftTip: '草稿只保存在当前浏览器中。点击“保存”可另存为文件。',
+  sessionTip: '无法自动保存草稿。关闭页面前，请先保存文件。',
+  blank: '画布为空，无法导出 SVG。', error: '文件保存失败，请重试。',
+  about: '关于', close: '关闭', website: '官方网站', feedback: '问题反馈', notices: '开源许可',
+  copy: '复制版本号', copied: '已复制', integration: '集成版',
+  thanks: '致谢 ', team: 'Excalidraw 团队',
 };
+
+const repo = 'https://github.com/JieqiangHe/svguest_excalidraw';
+
+function About({ t }: { t: typeof en }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1400);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copyVersion() {
+    const version = dialog.current?.querySelector('.version');
+    try {
+      await navigator.clipboard.writeText('Excalidraw v' + __EDITOR__);
+      if (dialog.current?.open) setCopied(true);
+    } catch {
+      // Leave the number selected for manual copying if clipboard access is denied.
+      if (version && dialog.current?.open) window.getSelection()?.selectAllChildren(version);
+    }
+  }
+
+  function licenses() {
+    const inline = document.getElementById('notices')?.textContent;
+    if (inline) download('THIRD_PARTY_LICENSES.txt', inline, 'text/plain;charset=utf-8');
+    else window.open('./THIRD_PARTY_LICENSES.txt', '_blank', 'noopener');
+  }
+
+  return <>
+    <button className="info" aria-label={t.about} aria-haspopup="dialog" title={t.about}
+      onClick={() => dialog.current?.showModal()}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.25"/><path d="M8 7.5v3.6M8 4.8V5"/>
+      </svg>
+      <span>{t.about}</span>
+    </button>
+    <dialog ref={dialog} className="about" aria-labelledby="about-title"
+      onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}
+      onClose={() => setCopied(false)} onKeyDown={e => e.stopPropagation()}>
+      <div className="sheet">
+        <button className="close" aria-label={t.close} title={t.close + ' (Esc)'} onClick={() => dialog.current?.close()}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+        </button>
+        <div className="heading">
+          <h2 id="about-title">Excalidraw</h2>
+          <button className="version" title={t.copy} aria-label={t.copy} onClick={copyVersion}>
+            <span aria-live="polite">{copied ? t.copied + ' ✓' : 'v' + __EDITOR__}</span>
+          </button>
+        </div>
+        <div className="links">
+          <a href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer">{t.website}</a>
+          <span aria-hidden="true">·</span>
+          <a href={repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span aria-hidden="true">·</span>
+          <a href={repo + '/issues'} target="_blank" rel="noopener noreferrer">{t.feedback}</a>
+          <span aria-hidden="true">·</span>
+          <button onClick={licenses}>{t.notices}</button>
+        </div>
+        <div className="credits">
+          <div>{t.thanks}<a href="https://github.com/excalidraw/excalidraw" target="_blank" rel="noopener noreferrer">{t.team}</a></div>
+          <div><a href="https://www.svguest.online/" target="_blank" rel="noopener noreferrer">svguest</a> {t.integration} v{__VERSION__}</div>
+          <div>© 2026 Jieqiang He · <a href={repo + '/blob/main/LICENSE'} target="_blank" rel="noopener noreferrer">MIT</a></div>
+        </div>
+      </div>
+    </dialog>
+  </>;
+}
 
 function preference(key: string) {
   return option(key) || (!embedded && localStorage.getItem('svx-' + key));
@@ -47,7 +121,6 @@ function App({ draft }: { draft: Draft }) {
   });
   const [status, setStatus] = useState<Status>(draft.db ? (draft.initial ? 'saved' : 'empty') : 'session');
   const [busy, setBusy] = useState(false);
-  const about = useRef<HTMLDialogElement>(null);
   const t = chinese ? zh : en;
   const lang = chinese ? 'zh-CN' : 'en';
   const theme = dark ? 'dark' : 'light';
@@ -87,52 +160,48 @@ function App({ draft }: { draft: Draft }) {
     }
   }
 
-  function licenses() {
-    const inline = document.getElementById('notices')?.textContent;
-    if (inline) download('THIRD_PARTY_LICENSES.txt', inline, 'text/plain;charset=utf-8');
-    else window.open('./THIRD_PARTY_LICENSES.txt', '_blank', 'noopener');
+  function setLanguage(value: 'en' | 'zh-CN') {
+    remember('lang', value);
+    setChinese(value === 'zh-CN');
   }
+
+  const themeAction = dark ? t.light : t.dark;
 
   return <>
     {!embedded && <header className="bar">
       <span className="product">Excalidraw</span>
-      <span className="status" role="status">{t[status]}</span>
-      <div className="space" />
-      <button className="text" title={t.language} onClick={() => {
-        remember('lang', chinese ? 'en' : 'zh-CN');
-        setChinese(!chinese);
-      }}>{chinese ? 'EN' : '中文'}</button>
-      <button className="icon" aria-label={t.theme} title={t.theme} onClick={() => {
+      <span className="divider" />
+      <button className="file" aria-label={t.save} title={t.saveTip} disabled={!editor || busy} onClick={() => save(false)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 1.75h7.75l3.5 3.5V13A1.25 1.25 0 0 1 13 14.25H3A1.25 1.25 0 0 1 1.75 13V3A1.25 1.25 0 0 1 3 1.75Z"/>
+          <path d="M5 2v3.5h5V2M5 14V9h6v5"/>
+        </svg>
+        <span>{t.save}</span>
+      </button>
+      <button className="primary" aria-label={t.export} title={t.exportTip} disabled={!editor || busy} onClick={() => save(true)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 10V1.75m-3.25 3.2L8 1.7l3.25 3.25M2 8.5v4.25A1.25 1.25 0 0 0 3.25 14h9.5A1.25 1.25 0 0 0 14 12.75V8.5"/>
+        </svg>
+        <span>{t.export}</span><b>SVG</b>
+      </button>
+      <span className={'status ' + status} role="status" title={status === 'session' ? t.sessionTip : t.draftTip}>
+        {status === 'saved' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.75 8.25 3.5 3.5 7-7.5"/></svg>}
+        {status === 'session' && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 15 14H1ZM8 6v3.5m0 2v.1"/></svg>}
+        <span>{t[status]}</span>
+      </span>
+      <div className="language" role="group" aria-label={t.language}>
+        <button lang="en" title="English" aria-label="English" aria-pressed={!chinese} onClick={() => setLanguage('en')}>EN</button>
+        <button lang="zh-CN" title="简体中文" aria-label="简体中文" aria-pressed={chinese} onClick={() => setLanguage('zh-CN')}>中文</button>
+      </div>
+      <button className="theme" aria-label={themeAction} title={themeAction} onClick={() => {
         remember('theme', dark ? 'light' : 'dark');
         setDark(!dark);
       }}>
-        <svg viewBox="0 0 20 20" aria-hidden="true">{dark
-          ? <><circle cx="10" cy="10" r="4"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.6 3.6 5 5m10 10 1.4 1.4m-12.8 0L5 15M15 5l1.4-1.4"/></>
-          : <path d="M16.9 12.4A7.4 7.4 0 0 1 7.6 3.1a7.4 7.4 0 1 0 9.3 9.3Z"/>}</svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true">{dark
+          ? <><circle cx="8" cy="8" r="3.1"/><path d="M8 1v1.4M8 13.6V15M1 8h1.4M13.6 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1"/></>
+          : <path d="M14.25 9.25A6.35 6.35 0 0 1 6.75 1.75a6.32 6.32 0 1 0 7.5 7.5Z"/>}</svg>
       </button>
-      <button className="icon" aria-label={t.about} title={t.about} onClick={() => about.current?.showModal()}>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 9v5M10 6v.25"/></svg>
-      </button>
-      <span className="divider" />
-      <button className="file" aria-label={t.save} title={t.saveTip} disabled={!editor || busy} onClick={() => save(false)}>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-6h8v6"/></svg>
-        <span>{t.save}</span>
-      </button>
-      <button className="primary" aria-label={t.export} disabled={!editor || busy} title={t.exportTip} onClick={() => save(true)}>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 12v4h14v-4"/></svg>
-        <span>{t.export}</span><b>SVG</b>
-      </button>
-      <dialog ref={about} aria-label={t.about} onKeyDown={e => e.stopPropagation()}>
-        <h2>svguest_excalidraw <small>v{__VERSION__}</small></h2>
-        <div className="credits">Excalidraw {__EDITOR__} · MIT</div>
-        <p>{t.note}</p><p>{t.open}</p>
-        <footer>
-          <a href="https://github.com/JieqiangHe/svguest_excalidraw" target="_blank" rel="noopener noreferrer">{t.source}</a>
-          <button className="text" onClick={licenses}>{t.notices}</button>
-          <div className="space" />
-          <button className="primary" onClick={() => about.current?.close()}>{t.close}</button>
-        </footer>
-      </dialog>
+      <About t={t} />
     </header>}
     <main className="board">
       <Excalidraw excalidrawAPI={setEditor} langCode={lang} theme={theme}

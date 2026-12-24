@@ -62,13 +62,19 @@ for (const [mode, base] of [['web', subpath], ['standalone', standalone]]) {
     const errors = await intercept(page, base);
     await page.goto(base);
     await expect(page).toHaveTitle('Excalidraw');
+    await expect(page.getByRole('button', { name: 'English', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.bar > :first-child')).toHaveText('Excalidraw');
     await expect(page.locator('.bar > a')).toHaveCount(0);
     await draw(page);
-    await expect(page.locator('.bar .status')).toHaveText('Saved locally');
-    await page.getByRole('button', { name: '中文' }).click();
+    await expect(page.locator('.bar .status')).toHaveText('Draft saved');
+    await page.getByRole('button', { name: '简体中文' }).click();
     await expect(page.getByRole('region', { name: '形状' })).toBeVisible();
-    await page.getByRole('button', { name: '切换浅色与深色模式' }).click();
+    await expect(page.getByRole('button', { name: '简体中文' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.bar .status')).toHaveText('草稿已保存');
+    await expect(page.getByText('按住空格键或鼠标中键拖动画布')).toBeVisible();
+    await expect(page.locator('.bar .file')).toHaveAccessibleName('保存');
+    await expect(page.locator('.bar .primary')).toHaveAccessibleName('导出 SVG');
+    await page.getByRole('button', { name: '切换到深色模式' }).click();
     await expect(page.locator('.excalidraw.theme--dark').first()).toBeVisible();
     const first = JSON.parse(await download(page, '.bar .file'));
     expect(first.elements.map((e: { type: string }) => e.type)).toEqual(['rectangle', 'text']);
@@ -86,7 +92,7 @@ for (const [mode, base] of [['web', subpath], ['standalone', standalone]]) {
     const again = JSON.parse(await download(page, '.bar .file'));
     expect(again.elements.map((e: { id: string }) => e.id)).toEqual(first.elements.map((e: { id: string }) => e.id));
     expect(again.elements[1].text).toBe(text);
-    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await page.getByRole('button', { name: 'English', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Shapes' })).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -101,12 +107,46 @@ test('root, small viewport, empty whiteboard, About and local notices', async ({
   await expect(page.locator('.bar .file')).toBeVisible();
   expect(await page.locator('.bar').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
   await page.locator('.bar > .primary').click();
-  await expect(page.getByText('请先在白板上绘图。')).toBeVisible();
+  await expect(page.getByText('画布为空，无法导出 SVG。')).toBeVisible();
   await page.getByRole('button', { name: '关于' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const about = page.getByRole('dialog', { name: 'Excalidraw' });
+  await expect(about).toBeVisible();
+  await expect(about.getByRole('button', { name: '开源许可' })).toBeVisible();
+  await expect(about.getByRole('link', { name: '问题反馈' })).toHaveAttribute('href', /\/issues$/);
+  expect(await about.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(readFileSync('dist-web/THIRD_PARTY_LICENSES.txt', 'utf8')).toContain('2020 Excalidraw');
+  expect(errors).toEqual([]);
+});
+
+test('About shows the editor version, credit links and offline licenses', async ({ page }) => {
+  const errors = await intercept(page, standalone);
+  const { version, excalidrawVersion } = JSON.parse(readFileSync('dist-offline/manifest.json', 'utf8'));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (value: string) => { document.body.dataset.copied = value }
+    }});
+  });
+  await page.goto(standalone);
+  await page.locator('canvas.interactive').waitFor();
+  const open = page.locator('.bar .info');
+  const modal = page.getByRole('dialog', { name: 'Excalidraw' });
+  await open.click();
+  await expect(modal).toContainText('svguest integration v' + version);
+  await expect(modal.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/JieqiangHe/svguest_excalidraw');
+  const copy = modal.getByRole('button', { name: 'Copy version number' });
+  await expect(copy).toHaveText('v' + excalidrawVersion);
+  await copy.click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'Excalidraw v' + excalidrawVersion);
+  await expect(copy).toContainText('Copied');
+  await modal.getByRole('button', { name: 'Close' }).click();
+  await expect(modal).toHaveCount(0);
+  await open.click();
+  await expect(copy).toHaveText('v' + excalidrawVersion);
+  expect(await download(page, '.about .links button')).toContain('2020 Excalidraw');
+  await page.mouse.click(22, 22);
+  await expect(modal).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -215,7 +255,7 @@ test('reopen the downloaded SVG and scene in fresh whiteboards, then undo and re
       return data;
     }, { contents, name, type });
     await target.locator('canvas.interactive').dispatchEvent('drop', { dataTransfer });
-    await expect(target.locator('.bar .status')).toHaveText('Saved locally');
+    await expect(target.locator('.bar .status')).toHaveText('Draft saved');
     const reopened = JSON.parse(await download(target, '.bar .file'));
     expect(reopened.elements[1].text).toBe(text);
     expect(reopened.elements[0].type).toBe('rectangle');
@@ -246,7 +286,7 @@ test('offline Mermaid paste creates editable shapes', async ({ page }) => {
     data.setData('text/plain', 'flowchart LR\n  A[Start] --> B[End]');
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
   });
-  await expect(page.locator('.bar .status')).toHaveText('Saved locally');
+  await expect(page.locator('.bar .status')).toHaveText('Draft saved');
   const scene = JSON.parse(await download(page, '.bar .file'));
   expect(scene.elements.map((e: { type: string }) => e.type)).toContain('arrow');
   expect(errors).toEqual([]);
